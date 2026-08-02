@@ -51,6 +51,32 @@ coverage.xml
 .pytest_cache/
 cover/
 
+# Windows Audio Transcriber private/local artifacts
+sessions/
+session-data/
+recordings/
+transcripts/
+benchmark-results/
+*.benchmark.json
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aac
+*.ogg
+*.srt
+*.vtt
+models/
+model-cache/
+.model-cache/
+huggingface/
+*.sqlite
+*.sqlite3
+session.json
+*_segments.json
+merged_raw.json
+transcript.txt
+
 # Translations
 *.mo
 *.pot
@@ -151,6 +177,7 @@ activemq-data/
 .env
 .envrc
 .venv
+.tools/
 env/
 venv/
 ENV/

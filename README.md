@@ -1,6 +1,6 @@
 # Windows Audio Transcriber
 
-> **Status: planning / feasibility-prototype stage.** Product and architecture documentation is ready; M0 implementation has not started. This repository does not yet contain a usable application.
+> **Status: M0 technical-feasibility prototype.** The repository contains a Windows command-line prototype and synthetic automated tests. Real 10-minute capture, local EN/TR model runs, model comparison, and the target-GPU exit gate still require the manual validation documented below. No GUI or later milestone has started.
 
 ## The problem
 
@@ -43,6 +43,25 @@ No transcription accuracy has been measured for this project yet, and this READM
 
 Reliable capture is also an acceptance requirement: the planned quality gate includes a documented 60-minute test with zero detected lost audio blocks on the reference setup.
 
+## M0 CLI
+
+The prototype can:
+
+- enumerate WASAPI loopback and microphone devices;
+- record a selected loopback and optional microphone concurrently into independent PCM WAV files;
+- checkpoint an atomic, recoverable `session.json` with settings, paths, timing references, counters, and state;
+- validate finalized WAV headers and metadata;
+- transcribe finalized channels independently with explicit `en`/`tr` settings using `large-v3` or `turbo`;
+- persist every transcription attempt as a staged `run.json`, finalize failures without stranding the session, and explicitly recover stale/failed work with `transcribe --retry`;
+- preserve raw model segments and timestamps as Unicode JSON;
+- apply measured M0 Silero VAD defaults and a generic speech-region guard so silence can produce zero segments without phrase-specific filtering;
+- merge the latest channel results chronologically into internal JSON and a timestamp-free `Sistem`/`Ben` TXT;
+- benchmark both candidates for runtime, peak RAM, peak VRAM where NVIDIA reports it, and WER when verified references are supplied.
+
+It deliberately has no PySide6 GUI, live transcription, translation, diarization, summaries, DOCX, session history, packaging, or destructive raw-data workflow.
+
+See [`docs/M0_WINDOWS_SETUP.md`](docs/M0_WINDOWS_SETUP.md) for exact dependencies, installation, CLI commands, troubleshooting, and manual acceptance steps. Current evidence and unverified gates are in [`docs/M0_FEASIBILITY_REPORT.md`](docs/M0_FEASIBILITY_REPORT.md).
+
 ## Current roadmap
 
 **M0 is the first implementation milestone.** It is a focused 2–4 day command-line feasibility prototype, not the GUI or a production-hardening phase. It must validate:
@@ -68,6 +87,16 @@ GUI work begins only after the M0 exit gate passes. See [`TASKS.md`](TASKS.md) f
 
 ## Development
 
-Development setup and run commands will be documented after M0 records the initial Python, audio, inference, and target-GPU feasibility configuration. Production CPU fallback is owned by M3 and packaging validation by M7; do not infer working installation instructions from the proposed technologies yet.
+Use Python 3.12 x64. From an activated virtual environment:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -e ".[test]"
+python -m pytest
+python -m windows_audio_transcriber doctor
+python -m windows_audio_transcriber devices
+```
+
+The exact native GPU requirements and full workflow are documented in the M0 Windows setup guide. Production CPU fallback remains M3 work, and packaging remains M7 work.
 
 This project is licensed under the repository's [MIT License](LICENSE).

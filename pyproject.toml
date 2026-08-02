@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "windows-audio-transcriber"
+version = "0.0.1"
+description = "M0 command-line feasibility prototype for separate Windows audio transcription"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = {file = "LICENSE"}
+dependencies = [
+  "ctranslate2==4.8.1",
+  "faster-whisper==1.2.1",
+  "numpy==2.5.1",
+  "psutil==7.1.0",
+  "PyAudioWPatch==0.2.12.8; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest==8.4.1",
+  "pytest-cov==6.2.1",
+]
+
+[project.scripts]
+wat-m0 = "windows_audio_transcriber.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["windows_audio_transcriber"]

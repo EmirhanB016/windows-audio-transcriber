@@ -35,12 +35,12 @@ Rules:
 ## M0 tasks
 
 - [ ] **M0.1 — Record the reference setup.** Note the Windows build, CPU/GPU/RAM, GPU driver, selected output and microphone devices, runtime/library versions, and provenance of permissioned English/Turkish samples. Depends on: permissioned inputs and hardware access.
-- [ ] **M0.2 — Enumerate the selected loopback device.** List WASAPI output endpoints and identify the loopback endpoint corresponding to the selected/default output; list the microphone needed for the reference run. Broad device-change and endpoint-matrix work is deferred. Depends on: M0.1.
+- [x] **M0.2 — Enumerate the selected loopback device.** List WASAPI output endpoints and identify the loopback endpoint corresponding to the selected/default output; list the microphone needed for the reference run. Broad device-change and endpoint-matrix work is deferred. Depends on: M0.1. Verified 2026-08-02 on Windows build 10.0.26200: default HyperX Cloud III loopback and microphone plus additional endpoints enumerated; see `docs/M0_FEASIBILITY_REPORT.md`. Full M0.1 sample provenance/runtime setup remains open.
 - [ ] **M0.3 — Record separate channels concurrently.** Use the CLI prototype to record system output and microphone at the same time for 10 minutes into independent PCM WAV files while counting received/written blocks and any detected missing/overflowed blocks. Depends on: M0.2.
 - [ ] **M0.4 — Validate the WAV outputs.** Open both files and check PCM format, headers, channel/sample-rate metadata, frame-derived duration, readable audio, and distinct system/microphone assets. Depends on: M0.3.
-- [ ] **M0.5 — Transcribe permissioned English and Turkish samples locally.** Use faster-whisper after recording has ended, pass the explicit source language, and retain raw segment text/timing needed by the prototype. Depends on: M0.4.
+- [ ] **M0.5 — Transcribe permissioned English and Turkish samples locally.** Use faster-whisper after recording has ended, pass the explicit source language, and retain raw segment text/timing needed by the prototype. Depends on: M0.4. On 2026-08-02, a real dual-channel Turkish `turbo`/CUDA retry completed with explicit `tr`; permission/provenance evidence and the required English run remain open.
 - [ ] **M0.6 — Compare `large-v3` and `turbo`.** Run both on the same verified English and Turkish references; record WER, runtime, peak RAM, peak VRAM, hardware, and inference settings without making an accuracy guarantee. Depends on: M0.5.
-- [ ] **M0.7 — Confirm target-GPU feasibility.** Complete at least one model successfully on the RTX 5070 Ti and record the working faster-whisper/CTranslate2/CUDA/cuDNN/driver configuration. Depends on: M0.5.
+- [x] **M0.7 — Confirm target-GPU feasibility.** Complete at least one model successfully on the RTX 5070 Ti and record the working faster-whisper/CTranslate2/CUDA/cuDNN/driver configuration. Depends on: M0.5. Verified 2026-08-02: both channels of a real 60-second Turkish session completed with `turbo`, CUDA float16, faster-whisper 1.2.1, CTranslate2 4.8.1, CUDA 12.8 cuBLAS, cuDNN 9.10.2, and NVIDIA driver 610.74; see `docs/M0_FEASIBILITY_REPORT.md`.
 - [ ] **M0.8 — Produce a simple labeled merge.** Use the two channels' internal segment timing and their CLI capture start references to sort segments chronologically and write a `Sistem`/`Ben` TXT output without user-visible timestamps. Detailed clock drift and production pause mapping are deferred. Depends on: M0.3 and M0.5.
 - [ ] **M0.9 — Publish a short feasibility report.** Record results, artifact locations, privacy handling, unresolved risks, and any blocker requiring a later technical decision. Do not start M1 until the compact M0 exit gate passes. Depends on: M0.2–M0.8.
 
@@ -48,14 +48,14 @@ An optional short CPU import or single-sample smoke check may be recorded if it 
 
 ## M0 required tests
 
-- [ ] CLI enumeration check identifies the selected/default output's WASAPI loopback endpoint and reference microphone.
+- [x] CLI enumeration check identifies the selected/default output's WASAPI loopback endpoint and reference microphone. Verified 2026-08-02 with PyAudioWPatch 0.2.12.8; device evidence is recorded in `docs/M0_FEASIBILITY_REPORT.md`.
 - [ ] Manual 10-minute simultaneous loopback/microphone run produces separate PCM WAV files and reports zero detected missing blocks in the reference setup.
 - [ ] WAV validation opens both files and verifies format metadata, frame-derived duration, readable content, and separate identities.
 - [ ] Permissioned English and Turkish samples complete local faster-whisper transcription with explicit languages.
 - [ ] `large-v3` and `turbo` comparison records WER, runtime, peak RAM, and peak VRAM on the same verified samples.
-- [ ] At least one GPU run completes on the RTX 5070 Ti with its working runtime versions recorded.
+- [x] At least one GPU run completes on the RTX 5070 Ti with its working runtime versions recorded. Verified 2026-08-02 with real dual-channel `turbo` CUDA float16 inference; both system and microphone segment results completed.
 - [ ] Merge smoke check produces chronologically ordered, labeled TXT output using internal segment timing.
-- [ ] Privacy check confirms no private audio/transcript/model/session artifact is staged in Git and no session content is uploaded.
+- [x] Privacy check confirms no private audio/transcript/model/session artifact is staged in Git and no session content is uploaded. Verified against the synthetic-only automated run and Git index on 2026-08-02; `.gitignore` covers local recordings, sessions, transcripts, benchmarks, and model caches.
 
 ## M0 acceptance criteria / exit gate
 
@@ -64,7 +64,7 @@ An optional short CPU import or single-sample smoke check may be recorded if it 
 - [ ] Both WAV files open successfully and pass the documented PCM/header/metadata/frame-duration checks.
 - [ ] Permissioned English and Turkish samples are transcribed locally with faster-whisper using explicit languages.
 - [ ] `large-v3` and `turbo` results include WER, runtime, RAM, and VRAM measured on the same verified samples.
-- [ ] At least one proposed model completes successfully on the target RTX 5070 Ti with the working runtime configuration recorded.
+- [x] At least one proposed model completes successfully on the target RTX 5070 Ti with the working runtime configuration recorded. Verified 2026-08-02 with `turbo` CUDA float16 on both channels of a real Turkish session.
 - [ ] The CLI prototype merges both channels chronologically into labeled TXT using internal segment timing.
 - [ ] A short feasibility report records the results, limitations, unresolved risks, and deferred engineering work.
 - [ ] No GUI, production packaging, exhaustive crash recovery, production worker isolation, or full failure-hardening work is required to pass M0.
